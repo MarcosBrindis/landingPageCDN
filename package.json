@@ -1,0 +1,52 @@
+{
+  "name": "TechnoForce Landing Page",
+  "version": "1.0.0",
+  "description": "Landing page moderna con múltiples elementos multimedia para probar CDN",
+  "scripts": {
+    "start": "python -m http.server 8000",
+    "serve": "python -m http.server 3000",
+    "dev": "live-server --port=8080 --open=/index.html"
+  },
+  "keywords": [
+    "landing-page",
+    "cdn",
+    "cloudflare", 
+    "responsive",
+    "javascript",
+    "html5",
+    "css3"
+  ],
+  "author": "Tu Nombre",
+  "license": "MIT",
+  "devDependencies": {
+    "live-server": "^1.2.2"
+  },
+  "config": {
+    "optimization": {
+      "images": {
+        "quality": 85,
+        "format": "webp",
+        "lazy": true
+      },
+      "videos": {
+        "format": ["mp4", "webm"],
+        "compression": "high"
+      },
+      "cdn": {
+        "provider": "cloudflare",
+        "cache_ttl": 31536000,
+        "compression": "brotli"
+      }
+    }
+  },
+  "assets_info": {
+    "total_images": 16,
+    "total_videos": 1,
+    "estimated_size": "15-25MB",
+    "critical_assets": [
+      "assets/images/hero-bg.jpg",
+      "assets/images/logo.png",
+      "assets/videos/company-video.mp4"
+    ]
+  }
+}
