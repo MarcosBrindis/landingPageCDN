@@ -96,90 +96,76 @@ document.querySelectorAll('.stat').forEach(stat => {
     statObserver.observe(stat);
 });
 
-// Video player mejorado
+// Video Player optimizado - VERSIÓN CORREGIDA
 const video = document.getElementById('mainVideo');
 const videoOverlay = document.getElementById('videoOverlay');
 const playButton = document.getElementById('playButton');
 
 if (video && playButton && videoOverlay) {
-    // Función para reproducir el video
-    function playVideo() {
-        video.play()
-            .then(() => {
-                videoOverlay.style.opacity = '0';
-                videoOverlay.style.pointerEvents = 'none';
-                setTimeout(() => {
-                    videoOverlay.style.display = 'none';
-                }, 300);
-            })
-            .catch(error => {
-                console.error('Error al reproducir el video:', error);
-                alert('No se pudo reproducir el video. Error: ' + error.message);
-            });
-    }
+    let isPlaying = false;
 
-    // Función para pausar/reproducir
-    function togglePlayPause() {
-        if (video.paused) {
-            playVideo();
-        } else {
-            video.pause();
+    // Función única para reproducir el video
+    const playVideo = async () => {
+        if (isPlaying) return;
+        
+        try {
+            isPlaying = true;
+            await video.play();
+            videoOverlay.style.opacity = '0';
+            videoOverlay.style.pointerEvents = 'none';
+            setTimeout(() => {
+                videoOverlay.style.display = 'none';
+            }, 300);
+        } catch (error) {
+            isPlaying = false;
+            console.error('Error al reproducir video:', error);
+            alert('No se pudo reproducir el video. Por favor, intenta de nuevo.');
         }
-    }
+    };
 
-    // Click en el botón de play del overlay
-    playButton.addEventListener('click', function(e) {
+    // Solo un evento para el botón de play
+    playButton.addEventListener('click', (e) => {
         e.preventDefault();
         e.stopPropagation();
         playVideo();
     });
 
-    // Click en todo el overlay
-    videoOverlay.addEventListener('click', function(e) {
-        if (e.target === videoOverlay || e.target === playButton || e.target.parentElement === playButton) {
-            e.preventDefault();
-            e.stopPropagation();
-            playVideo();
-        }
+    // Cuando el video empieza a reproducirse
+    video.addEventListener('playing', () => {
+        isPlaying = true;
+        videoOverlay.style.display = 'none';
     });
 
-    // Click directo en el video
-    video.addEventListener('click', function(e) {
-        e.preventDefault();
-        e.stopPropagation();
-        togglePlayPause();
-    });
-
-    // Cuando el video está en pausa, mostrar overlay
-    video.addEventListener('pause', function() {
-        if (video.currentTime < video.duration) {
+    // Cuando el video se pausa
+    video.addEventListener('pause', () => {
+        isPlaying = false;
+        if (!video.ended) {
             videoOverlay.style.display = 'flex';
             videoOverlay.style.opacity = '1';
-            videoOverlay.style.pointerEvents = 'auto';
+            videoOverlay.style.pointerEvents = 'all';
         }
     });
 
-    // Cuando el video está reproduciéndose, ocultar overlay
-    video.addEventListener('play', function() {
-        videoOverlay.style.opacity = '0';
-        videoOverlay.style.pointerEvents = 'none';
-        setTimeout(() => {
-            videoOverlay.style.display = 'none';
-        }, 300);
-    });
-
-    // Mostrar overlay cuando el video termina
-    video.addEventListener('ended', function() {
+    // Cuando el video termina
+    video.addEventListener('ended', () => {
+        isPlaying = false;
         videoOverlay.style.display = 'flex';
         videoOverlay.style.opacity = '1';
-        videoOverlay.style.pointerEvents = 'auto';
+        videoOverlay.style.pointerEvents = 'all';
         video.currentTime = 0;
+    });
+
+    // Click en el overlay (fuera del botón) también reproduce
+    videoOverlay.addEventListener('click', (e) => {
+        if (e.target === videoOverlay) {
+            playVideo();
+        }
     });
 
     // Inicializar estado del overlay
     videoOverlay.style.display = 'flex';
     videoOverlay.style.opacity = '1';
-    videoOverlay.style.pointerEvents = 'auto';
+    videoOverlay.style.pointerEvents = 'all';
 }
 
 // Galería con lightbox simple
