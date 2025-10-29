@@ -193,13 +193,13 @@
         <div class="container">
             <h2 class="section-title">Conoce Nuestro Proceso</h2>
             <div class="video-container">
-                <video controls poster="assets/images/video-poster.jpg" preload="metadata">
+                <video id="mainVideo" poster="assets/images/video-poster.jpg" preload="metadata">
                     <source src="assets/videos/company-video.mp4" type="video/mp4">
                     <source src="assets/videos/company-video.webm" type="video/webm">
                     Tu navegador no soporta la reproducción de video.
                 </video>
-                <div class="video-overlay">
-                    <button class="play-button" title="Reproducir video">
+                <div class="video-overlay" id="videoOverlay">
+                    <button class="play-button" id="playButton" title="Reproducir video">
                         <i class="fas fa-play"></i>
                     </button>
                 </div>

@@ -96,69 +96,90 @@ document.querySelectorAll('.stat').forEach(stat => {
     statObserver.observe(stat);
 });
 
-// Video player personalizado
-const videoContainer = document.querySelector('.video-container');
-const video = videoContainer?.querySelector('video');
-const playButton = videoContainer?.querySelector('.play-button');
-const videoOverlay = videoContainer?.querySelector('.video-overlay');
+// Video player mejorado
+const video = document.getElementById('mainVideo');
+const videoOverlay = document.getElementById('videoOverlay');
+const playButton = document.getElementById('playButton');
 
 if (video && playButton && videoOverlay) {
-    // Mostrar overlay de play cuando el video está pausado
-    video.addEventListener('pause', () => {
-        videoOverlay.style.opacity = '1';
-        videoOverlay.style.pointerEvents = 'auto';
-    });
-    
-    // Ocultar overlay cuando el video se reproduce
-    video.addEventListener('play', () => {
-        videoOverlay.style.opacity = '0';
-        videoOverlay.style.pointerEvents = 'none';
-    });
-    
-    // Click en el botón de play
-    playButton.addEventListener('click', (e) => {
+    // Función para reproducir el video
+    function playVideo() {
+        video.play()
+            .then(() => {
+                videoOverlay.style.opacity = '0';
+                videoOverlay.style.pointerEvents = 'none';
+                setTimeout(() => {
+                    videoOverlay.style.display = 'none';
+                }, 300);
+            })
+            .catch(error => {
+                console.error('Error al reproducir el video:', error);
+                alert('No se pudo reproducir el video. Error: ' + error.message);
+            });
+    }
+
+    // Función para pausar/reproducir
+    function togglePlayPause() {
+        if (video.paused) {
+            playVideo();
+        } else {
+            video.pause();
+        }
+    }
+
+    // Click en el botón de play del overlay
+    playButton.addEventListener('click', function(e) {
         e.preventDefault();
         e.stopPropagation();
-        if (video.paused) {
-            video.play().catch(err => {
-                console.error('Error al reproducir video:', err);
-                alert('No se pudo reproducir el video. Verifica que el archivo existe y es compatible.');
-            });
-        } else {
-            video.pause();
+        playVideo();
+    });
+
+    // Click en todo el overlay
+    videoOverlay.addEventListener('click', function(e) {
+        if (e.target === videoOverlay || e.target === playButton || e.target.parentElement === playButton) {
+            e.preventDefault();
+            e.stopPropagation();
+            playVideo();
         }
     });
-    
-    // Click en el overlay
-    videoOverlay.addEventListener('click', (e) => {
-        if (e.target === videoOverlay || e.target === playButton || e.target.closest('.play-button')) {
-            if (video.paused) {
-                video.play().catch(err => {
-                    console.error('Error al reproducir video:', err);
-                    alert('No se pudo reproducir el video. Verifica que el archivo existe y es compatible.');
-                });
-            } else {
-                video.pause();
-            }
+
+    // Click directo en el video
+    video.addEventListener('click', function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        togglePlayPause();
+    });
+
+    // Cuando el video está en pausa, mostrar overlay
+    video.addEventListener('pause', function() {
+        if (video.currentTime < video.duration) {
+            videoOverlay.style.display = 'flex';
+            videoOverlay.style.opacity = '1';
+            videoOverlay.style.pointerEvents = 'auto';
         }
     });
-    
-    // Click en el video para pausar/reproducir
-    video.addEventListener('click', () => {
-        if (video.paused) {
-            video.play().catch(err => {
-                console.error('Error al reproducir video:', err);
-            });
-        } else {
-            video.pause();
-        }
+
+    // Cuando el video está reproduciéndose, ocultar overlay
+    video.addEventListener('play', function() {
+        videoOverlay.style.opacity = '0';
+        videoOverlay.style.pointerEvents = 'none';
+        setTimeout(() => {
+            videoOverlay.style.display = 'none';
+        }, 300);
     });
-    
-    // Inicializar estado del overlay
-    if (video.paused) {
+
+    // Mostrar overlay cuando el video termina
+    video.addEventListener('ended', function() {
+        videoOverlay.style.display = 'flex';
         videoOverlay.style.opacity = '1';
         videoOverlay.style.pointerEvents = 'auto';
-    }
+        video.currentTime = 0;
+    });
+
+    // Inicializar estado del overlay
+    videoOverlay.style.display = 'flex';
+    videoOverlay.style.opacity = '1';
+    videoOverlay.style.pointerEvents = 'auto';
 }
 
 // Galería con lightbox simple
